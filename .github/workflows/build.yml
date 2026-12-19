@@ -1,0 +1,97 @@
+# Builds the Windows exe and the Linux program on GitHub's runners.
+#   * Run it by hand:  Actions tab > Build > Run workflow  (the programs appear as downloadable artifacts)
+#   * Publish a release:  git tag v1.0.0 && git push origin v1.0.0  (builds both, then creates a GitHub release with the files attached)
+name: Build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: System packages (Tk, a virtual display)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libtk8.6
+      - run: pip install -r requirements.txt pyflakes
+      - run: xvfb-run -a python -m unittest discover -s tests
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            tool: nuitka
+            built: dist/USBLauncher.exe
+            asset: USBLauncher-windows-x64.exe
+          - os: ubuntu-22.04          # an older glibc, so the program runs on more Linux systems
+            tool: pyinstaller
+            built: dist/USBLauncher
+            asset: USBLauncher-linux-x64.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: System packages (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libtk8.6
+      - name: Check that the tag matches the program's version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          v=$(python -c "import re; print(re.search(r'VERSION = \"([^\"]+)\"', open('usb_common.py').read()).group(1))")
+          [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "Tag ${GITHUB_REF_NAME} does not match VERSION $v in usb_common.py"; exit 1; }
+      - run: python -m pip install --upgrade pip && python -m pip install -r requirements-build.txt
+      - name: Build
+        run: python build_exe.py --tool ${{ matrix.tool }}
+      - name: Self-test (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a ${{ matrix.built }} --selftest
+      - name: Self-test (Windows)
+        if: runner.os == 'Windows'
+        run: ${{ matrix.built }} --selftest
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p out
+          if [ "${{ runner.os }}" = "Linux" ]; then
+            chmod +x "${{ matrix.built }}"
+            tar -C dist -czf "out/${{ matrix.asset }}" USBLauncher
+          else
+            cp "${{ matrix.built }}" "out/${{ matrix.asset }}"
+            cp dist/release/THIRD_PARTY_NOTICES.txt out/THIRD_PARTY_NOTICES.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, build]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: Checksums
+        run: cd files && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" files/* --repo "${GITHUB_REPOSITORY}" --title "USB Launcher ${GITHUB_REF_NAME#v}" --generate-notes

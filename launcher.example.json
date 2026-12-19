@@ -1,0 +1,65 @@
+{
+  "scan": [
+    "Tools",
+    "Media",
+    "Docs"
+  ],
+  "exclude": [
+    "*.bak",
+    "Tools/*/plugins/*"
+  ],
+  "max_depth": 6,
+  "tool_max_depth": 3,
+  "show_other": false,
+  "hotkey": "ctrl+alt+space",
+  "autoplay_next": true,
+  "autoplay_video_next": false,
+  "slideshow_seconds": 4,
+  "volume": 0.8,
+  "categories": {
+    "Movies": {
+      "ext": [
+        ".ts"
+      ]
+    },
+    "Music": {},
+    "Documents": {
+      "remove_ext": [
+        ".txt"
+      ]
+    },
+    "Firmware": {
+      "ext": [
+        ".bin",
+        ".hex"
+      ]
+    }
+  },
+  "category_order": [
+    "Tools",
+    "Disk Images",
+    "Documents"
+  ],
+  "folder_rules": {
+    "Media/Clips": "Movies",
+    "/Backups": "Archives"
+  },
+  "pins": [
+    {
+      "name": "Disk Tool (safe mode)",
+      "path": "Tools/DiskTool/disktool.exe",
+      "args": "--safe"
+    },
+    {
+      "name": "Registry Editor",
+      "path": "Tools/RegTool/regtool.exe",
+      "admin": true
+    }
+  ],
+  "hidden": [
+    "Tools/OldStuff",
+    "Docs/draft*.docx"
+  ],
+  "allow_delete": true,
+  "allow_rename": true
+}

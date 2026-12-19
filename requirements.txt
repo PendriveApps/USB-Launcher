@@ -1,0 +1,7 @@
+pillow>=10
+# sound: MP3, FLAC, WAV and Ogg Vorbis play with no other program
+miniaudio>=1.60
+# optional: draws PDF pages in the viewer (without it the viewer shows the PDF's text)
+pypdfium2
+# Tk comes with Python on Windows (tick "tcl/tk and IDLE" in the python.org installer).
+# Video, and M4A/AAC/WMA/Opus audio, use an ffmpeg program placed next to the launcher (see README).
