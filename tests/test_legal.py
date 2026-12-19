@@ -138,7 +138,7 @@ class BundleGuard(unittest.TestCase):
     def test_the_known_offenders_are_excluded_and_the_allow_list_matches_the_notices(self):
         import build_exe
         import make_notices
-        for m in ("cv2", "pypdf", "defusedxml", "pypdfium2._cli"):
+        for m in ("cv2", "pypdf", "defusedxml", "pypdfium2._cli", "pypdfium2_cfg", "pypdfium2_cli"):
             self.assertIn(m, build_exe.EXCLUDE)
         for root in make_notices.ROOTS:                          # everything the notices cover may be bundled ...
             self.assertIn(root.lower().replace("pillow", "pil"), {x.lower() for x in build_exe.ALLOWED_THIRD_PARTY}, root)

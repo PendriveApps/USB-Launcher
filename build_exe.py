@@ -44,7 +44,7 @@ EXCLUDE = ["unittest", "pydoc", "doctest", "xmlrpc", "distutils", "setuptools", 
            "numpy", "scipy", "pandas", "matplotlib", "yaml", "cryptography", "IPython",            # never used; build tools sometimes drag them in
            # optional imports the program tries but must not ship: they are bundled only if they happen to be installed on the build PC,
            # and then they would carry licences that THIRD_PARTY_NOTICES.txt does not list (pypdfium2's command-line helper imports cv2)
-           "cv2", "pypdf", "defusedxml", "pypdfium2._cli"]
+           "cv2", "pypdf", "defusedxml", "pypdfium2._cli", "pypdfium2_cfg", "pypdfium2_cli"]
 # miniaudio is a compiled cffi module; the packagers cannot see that it needs cffi's own extension, so they are told (without it no sound plays)
 AUDIO = ["miniaudio", "_miniaudio", "_cffi_backend"]
 # Pillow's Tk bridge is loaded by name at run time, so the packagers do not see it (without it the window cannot draw any picture)

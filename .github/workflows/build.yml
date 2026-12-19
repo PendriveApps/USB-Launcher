@@ -1,6 +1,6 @@
 # Builds the Windows exe and the Linux program on GitHub's runners.
 #   * Run it by hand:  Actions tab > Build > Run workflow  (the programs appear as downloadable artifacts)
-#   * Publish a release:  git tag v1.0.0 && git push origin v1.0.0  (builds both, then creates a GitHub release with the files attached)
+#   * Version the source: create and push a v* tag. Builds are kept as Actions artifacts; official downloads are provided by PendriveApps.
 name: Build
 
 on:
@@ -25,6 +25,7 @@ jobs:
       - run: xvfb-run -a python -m unittest discover -s tests
 
   build:
+    needs: test
     strategy:
       fail-fast: false
       matrix:
@@ -67,31 +68,13 @@ jobs:
           mkdir -p out
           if [ "${{ runner.os }}" = "Linux" ]; then
             chmod +x "${{ matrix.built }}"
-            tar -C dist -czf "out/${{ matrix.asset }}" USBLauncher
+            tar -C dist/release -czf "out/${{ matrix.asset }}" USBLauncher LICENSE THIRD_PARTY_NOTICES.txt README.md
           else
             cp "${{ matrix.built }}" "out/${{ matrix.asset }}"
-            cp dist/release/THIRD_PARTY_NOTICES.txt out/THIRD_PARTY_NOTICES.txt
+            cp dist/release/LICENSE dist/release/THIRD_PARTY_NOTICES.txt dist/release/README.md out/
           fi
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.asset }}
           path: out/*
           if-no-files-found: error
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [test, build]
-    runs-on: ubuntu-22.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: files
-          merge-multiple: true
-      - name: Checksums
-        run: cd files && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - name: Create the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" files/* --repo "${GITHUB_REPOSITORY}" --title "USB Launcher ${GITHUB_REF_NAME#v}" --generate-notes

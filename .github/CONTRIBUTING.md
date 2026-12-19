@@ -1,7 +1,7 @@
 # Contributing and support
 
-This repository is a read-only publication of the USB Launcher source code. Issues, pull requests, discussions and
-the wiki are turned off here, and contributions are not accepted through GitHub.
+This repository is the public source-code home for USB Launcher. GitHub Issues, Discussions and the wiki are disabled.
+Pull requests are not part of the support process and are not accepted as a contribution channel.
 
 Bug reports, questions, feature requests and contributions are all handled through https://pendriveapps.com.
 
