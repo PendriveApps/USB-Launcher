@@ -3,6 +3,19 @@
 A portable launcher and media/file browser for the tools, music, video, photos and documents on a USB drive.
 It builds a **virtual**, categorised view of the drive. It never moves or edits your files, and renames or trashes a file only when you ask it to (see *Renaming* and *Trash*; switch them off with `"allow_rename": false` / `"allow_delete": false`).
 
+## Screenshots
+
+<p align="center">
+  <img src="https://pendriveapps.com/wp-content/uploads/USB-Launcher-Tools.webp" alt="USB Launcher Tools tab showing pinned programs" width="190" />
+  <img src="https://pendriveapps.com/wp-content/uploads/USB-Launcher-Photos.webp" alt="USB Launcher Photos tab showing pictures grouped by date" width="190" />
+  <img src="https://pendriveapps.com/wp-content/uploads/USB-Launcher-Videos.webp" alt="USB Launcher Videos tab showing video thumbnails" width="190" />
+</p>
+<p align="center">
+  <img src="https://pendriveapps.com/wp-content/uploads/usb-launcher-music-player.webp" alt="USB Launcher Music tab and player bar" width="420" />
+  <img src="https://pendriveapps.com/wp-content/uploads/usb-launcher-documents.webp" alt="USB Launcher Documents tab" width="420" />
+</p>
+
+
 **Quick start:** put `USBLauncher.exe` (from the release) at the top of your USB drive and double-click it. A small window opens in the lower-right corner and an icon appears in the tray. Everything on the drive is listed; the first time it may take a moment to read it all. Nothing is installed on the PC.
 
 * **A native window, no browser:** the interface is drawn by Python's own Tk toolkit. No Edge, Chrome, web server or other program is needed on the PC. Pillow makes the thumbnails and draws the pictures, miniaudio plays MP3, FLAC, WAV and Ogg Vorbis, and an optional `ffmpeg` program placed next to the launcher plays video and the rarer audio types (M4A, AAC, WMA, Opus). Without ffmpeg everything else still works; video items open with the PC's default player instead.
@@ -219,7 +232,7 @@ To reset thumbnails delete `.launcher/thumbs/`; to reset favorites, ratings, tag
 * Music tags are read by the launcher's own reader: the common cases (ID3v1/v2, iTunes atoms, Vorbis comments) work, unusual or damaged tags may show less. Titles and artists missing from the tags are guessed from the file and folder names; `cover.jpg` / `folder.jpg` in a folder is used as album art.
 * Closing the window hides it to the tray (when there is a tray icon) and the music keeps playing: the tray menu shows the current song with Play/Pause, Next, Previous and Stop, and on Windows the keyboard's media keys work too. A playing video is paused when the window is hidden. Without a tray icon, closing the window quits the launcher.
 * Eject exits the launcher and asks Windows to eject; it fails if programs started from the drive are still running.
-* The tray icon is written for Windows (`usb_tray.py`). On Linux and macOS there is none: the window opens and the launcher quits when you close it.
+* The tray icon works on Windows and supported Linux desktops. Linux needs the system GTK 3 Python bindings and a compatible tray host; GNOME also needs the AppIndicator extension (see [Linux tray icon](#linux-tray-icon)). macOS has no tray icon and is untested.
 
 ## Support and contributions
 
